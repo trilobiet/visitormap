@@ -8,9 +8,6 @@ import redis.clients.jedis.RedisClient;
 
 public interface RowIngestionStrategy {
 	
-	// TODO use this to load LUA script and set namespace/prefix
-	// void init(String prefix, RedisClient redisClient);
-	
 	void ingestRow(String[] row, Pipeline p);
 	String getName(); 
 
@@ -22,14 +19,19 @@ public interface RowIngestionStrategy {
 	 */
 	public static RowIngestionStrategy getFor(String name, RedisClient redisClient) {
 		
-		/* Scan for implementations of RowIngestionStrategy.
+		/* Scan for implementations of RowIngestionStrategy AND RowIngestionStrategyFactory.
 		 * These can be dropped in /lib folder as a jar. 
+		 * 
+		 * We need the factory because the service loader can not pass constructor args,
+		 * so we load the factory and let that create a strategy with args.
 		 */
-		ServiceLoader<RowIngestionStrategy> strategies =
-			ServiceLoader.load(RowIngestionStrategy.class);
+		ServiceLoader<RowIngestionStrategyFactory> strategyFactories =
+			ServiceLoader.load(RowIngestionStrategyFactory.class);
 		
-		for (RowIngestionStrategy strategy: strategies) {
-			if (name.equals(strategy.getName())) return strategy;	
+		for (RowIngestionStrategyFactory strategyFactory: strategyFactories) {
+			if (name.equals(strategyFactory.getStrategyName())) {
+				return strategyFactory.create(name, redisClient);	
+			}
 		}
 		
 		throw new IllegalArgumentException(String.format("Strategy %s not found", name));

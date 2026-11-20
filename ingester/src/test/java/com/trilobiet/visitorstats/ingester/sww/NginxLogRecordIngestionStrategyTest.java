@@ -8,8 +8,6 @@ import java.lang.reflect.Method;
 import org.junit.jupiter.api.Test;
 
 class NginxLogRecordIngestionStrategyTest {
-	
-
 
 	@Test
 	void test_passableRequestsMustPass() throws Exception {
@@ -31,7 +29,7 @@ class NginxLogRecordIngestionStrategyTest {
 	
 	private boolean getDoIngest(String request, String status, String userAgent) throws Exception {
 
-		SWWLogRowIngestionStrategy str = new SWWLogRowIngestionStrategy(null);
+		SWWLogRowIngestionStrategy str = new SWWLogRowIngestionStrategy(null, null);
 		
 		// Using a bit of reflection here to test a private method
 		Method method = SWWLogRowIngestionStrategy.class.getDeclaredMethod("doIngest", String.class, String.class, String.class);

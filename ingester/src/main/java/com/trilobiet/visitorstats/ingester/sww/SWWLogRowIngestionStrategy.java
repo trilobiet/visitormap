@@ -18,7 +18,7 @@ import redis.clients.jedis.RedisClient;
 
 public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 	
-	private static final String NAME = "subwayworld";
+	private final String name;
 
 	private final String scriptID;
 	private final DateFormatter df = new DateFormatter("dd/MMM/yyyy:HH:mm:ss");
@@ -26,16 +26,16 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 		"ip","ignore1","ignore2","datetime","ignore3","request","status","ignore4","referer","user_agent");
 	private Logger logger = LoggerFactory.getLogger(getClass().getName());
 	
-	public SWWLogRowIngestionStrategy(RedisClient redisClient) {
+	public SWWLogRowIngestionStrategy(String name, RedisClient redisClient) {
 
-		//this.scriptID = scriptID;
-		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, "sww");
+		this.name = name;
+		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, name);
 	}
 	
 
 	@Override
 	public String getName() {
-		return NAME;
+		return name;
 	}	
 	
 	
@@ -134,5 +134,6 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 			startOfString.stream().anyMatch(request::startsWith)
 		);
 	}
+
 
 }

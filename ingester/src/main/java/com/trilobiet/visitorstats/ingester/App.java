@@ -68,7 +68,7 @@ public class App {
 			ingester.ingestCSV(Path.of(cmd.getOptionValue("path")));
 			
 			
-			RowIngestionStrategy q = RowIngestionStrategy.getFor("sww");
+			RowIngestionStrategy q = RowIngestionStrategy.getFor("sww", redisClient);
 			
 			
 		}	
