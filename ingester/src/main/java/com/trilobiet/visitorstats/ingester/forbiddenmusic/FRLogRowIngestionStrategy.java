@@ -9,35 +9,29 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.trilobiet.visitorstats.ingester.DateFormatter;
+import com.trilobiet.visitorstats.ingester.LuaScripts;
 import com.trilobiet.visitorstats.ingester.Utils;
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
 
 import redis.clients.jedis.Pipeline;
+import redis.clients.jedis.RedisClient;
 
 public class FRLogRowIngestionStrategy implements RowIngestionStrategy {
 	
-	private static final String NAME = "forbiddenmusic";
-
 	private final String scriptID;
 	private final DateFormatter df = new DateFormatter("dd/MMM/yyyy:HH:mm:ss");
 	private final List<String> columns = Arrays.asList(
 		"ip","datetime","request","status","referer","user_agent");
-	private Logger logger = LoggerFactory.getLogger(getClass().getName());
+	private final Logger logger = LoggerFactory.getLogger(getClass().getName());
 	
-	public FRLogRowIngestionStrategy(String scriptID) {
+	public FRLogRowIngestionStrategy(String prefix, RedisClient redisClient) {
 
-		this.scriptID = scriptID;
-	}
-	
-	@Override
-	public String getName() {
-		return NAME;
+		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, prefix);
 	}
 	
 	private int idx(String s) {
 		return columns.indexOf(s); 
 	}
-	
 
 	@Override
 	public void ingestRow(String[] row, Pipeline p) {
@@ -60,7 +54,6 @@ public class FRLogRowIngestionStrategy implements RowIngestionStrategy {
 		}
 		
 	}
-	
 	
 	private boolean doIngest(String[] row) {
 		

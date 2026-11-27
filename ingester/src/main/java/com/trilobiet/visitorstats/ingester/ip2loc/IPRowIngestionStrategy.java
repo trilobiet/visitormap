@@ -14,18 +14,10 @@ public class IPRowIngestionStrategy implements RowIngestionStrategy {
 	
 	private final String prefix;
 	
-	private static final String NAME = "ip2location";
-	
 	public IPRowIngestionStrategy(String prefix) {
 
 		this.prefix = prefix;
 	}
-	
-	@Override
-	public String getName() {
-		return NAME;
-	}
-
 	
 	private final List<String> columns = Arrays.asList(
 		"lower","upper","country_code","country","region","city","lat","lon");
@@ -33,7 +25,6 @@ public class IPRowIngestionStrategy implements RowIngestionStrategy {
 	private int idx(String s) {
 		return columns.indexOf(s); 
 	}
-	
 	
 	@Override
 	public void ingestRow(String[] row, Pipeline p) {

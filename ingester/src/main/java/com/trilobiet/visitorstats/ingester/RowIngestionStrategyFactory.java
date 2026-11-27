@@ -7,7 +7,7 @@ public interface RowIngestionStrategyFactory {
     /**
      * Match the strategy without instantiating the heavy strategy class.
      */
-    String getStrategyName();
+    String getName();
 
     /**
      * Instantiate the strategy with required constructor arguments.

@@ -8,7 +8,7 @@ import redis.clients.jedis.RedisClient;
 public class SWWLogRowIngestionStrategyFactory implements RowIngestionStrategyFactory {
 
 	@Override
-	public String getStrategyName() {
+	public String getName() {
 		return "sww";
 	}
 

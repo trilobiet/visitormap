@@ -1,0 +1,22 @@
+package com.trilobiet.visitorstats.ingester.ip2loc;
+
+import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
+import com.trilobiet.visitorstats.ingester.RowIngestionStrategyFactory;
+
+import redis.clients.jedis.RedisClient;
+
+public class IPRowIngestionStrategyFactory implements RowIngestionStrategyFactory {
+
+	@Override
+	public String getName() {
+
+		return "ip2location";
+	}
+
+	@Override
+	public RowIngestionStrategy create(String name, RedisClient redisClient) {
+		
+		return new IPRowIngestionStrategy(name);
+	}
+
+}

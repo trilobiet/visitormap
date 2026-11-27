@@ -13,16 +13,10 @@ import redis.clients.jedis.Pipeline;
 public class IPRowIngestionCountryStrategy implements RowIngestionStrategy {
 	
 	private final String prefix;
-	private static final String NAME = "ip2location_countries";
 	
 	public IPRowIngestionCountryStrategy(String prefix) {
 
 		this.prefix = prefix;
-	}
-
-	@Override
-	public String getName() {
-		return NAME;
 	}
 
 	private final List<String> columns = Arrays.asList(

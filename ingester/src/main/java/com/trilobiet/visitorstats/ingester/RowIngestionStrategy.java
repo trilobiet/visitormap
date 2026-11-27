@@ -9,7 +9,6 @@ import redis.clients.jedis.RedisClient;
 public interface RowIngestionStrategy {
 	
 	void ingestRow(String[] row, Pipeline p);
-	String getName(); 
 
 	/**
 	 * Static factory method looks up strategy by name (if found on class path)
@@ -17,7 +16,7 @@ public interface RowIngestionStrategy {
 	 * @param name
 	 * @return corresponding RowIngestionStrategy
 	 */
-	public static RowIngestionStrategy getFor(String name, RedisClient redisClient) {
+	public static RowIngestionStrategy getFor(String name, RedisClient redisClient, String prefix) {
 		
 		/* Scan for implementations of RowIngestionStrategy AND RowIngestionStrategyFactory.
 		 * These can be dropped in /lib folder as a jar. 
@@ -29,8 +28,8 @@ public interface RowIngestionStrategy {
 			ServiceLoader.load(RowIngestionStrategyFactory.class);
 		
 		for (RowIngestionStrategyFactory strategyFactory: strategyFactories) {
-			if (name.equals(strategyFactory.getStrategyName())) {
-				return strategyFactory.create(name, redisClient);	
+			if (name.equals(strategyFactory.getName())) {
+				return strategyFactory.create(prefix, redisClient);	
 			}
 		}
 		
@@ -43,12 +42,12 @@ public interface RowIngestionStrategy {
 	 */
 	public static List<String> getStrategyNames() {
 		
-		ServiceLoader<RowIngestionStrategy> strategies =
-			ServiceLoader.load(RowIngestionStrategy.class);
+		ServiceLoader<RowIngestionStrategyFactory> strategies =
+			ServiceLoader.load(RowIngestionStrategyFactory.class);
 		
 		return strategies.stream()
 			.map(ServiceLoader.Provider::get)
-			.map(RowIngestionStrategy::getName)
+			.map(RowIngestionStrategyFactory::getName)
 			.toList();
 	}
 	

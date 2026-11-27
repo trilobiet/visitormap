@@ -18,27 +18,20 @@ import redis.clients.jedis.RedisClient;
 
 public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 	
-	private final String name;
-
 	private final String scriptID;
 	private final DateFormatter df = new DateFormatter("dd/MMM/yyyy:HH:mm:ss");
 	private final List<String> columns = Arrays.asList(
 		"ip","ignore1","ignore2","datetime","ignore3","request","status","ignore4","referer","user_agent");
-	private Logger logger = LoggerFactory.getLogger(getClass().getName());
-	
-	public SWWLogRowIngestionStrategy(String name, RedisClient redisClient) {
 
-		this.name = name;
-		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, name);
+	private final Logger logger = LoggerFactory.getLogger(getClass().getName());
+	
+
+	public SWWLogRowIngestionStrategy(String prefix, RedisClient redisClient) {
+
+		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, prefix);
 	}
 	
 
-	@Override
-	public String getName() {
-		return name;
-	}	
-	
-	
 	private int idx(String s) {
 		return columns.indexOf(s); 
 	}

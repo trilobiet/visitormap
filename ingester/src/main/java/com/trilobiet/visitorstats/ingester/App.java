@@ -39,7 +39,24 @@ public class App {
 		 * mvn exec:java -Dexec.mainClass="com.trilobiet.visitorstats.ingester.App" -Dexec.args="-p sww -s mystrategy -f mypath" 
 		 */
 		
-		Options options = cmdOptions(); 
+		Option optPrefix = Option.builder("p").longOpt("prefix").hasArg().type(String.class).build();
+		Option optCleanUp = Option.builder("c").longOpt("cleanup").build();
+		Option optStrategy = Option.builder("s").longOpt("strategy").hasArg().type(String.class).build();
+		Option optFile = Option.builder("f").longOpt("file").hasArg().type(String.class).build();
+		Option optDir = Option.builder("d").longOpt("dir").hasArg().type(String.class).build();
+		
+		OptionGroup optFileOrDir = new OptionGroup();
+		optFileOrDir.addOption(optFile).addOption(optDir);
+
+		optPrefix.setRequired(true);
+		optStrategy.setRequired(true);
+		optFileOrDir.setRequired(true);
+		
+		Options options = new Options()
+		.addOption(optPrefix)
+		.addOption(optCleanUp)
+		.addOption(optStrategy)
+		.addOptionGroup(optFileOrDir);
 		
 		// Parse args[]
 		CommandLineParser parser = new DefaultParser();
@@ -55,26 +72,44 @@ public class App {
             return;
         }
         
+		String prefix = cmd.getOptionValue(optPrefix);
+		boolean cleanUp = cmd.hasOption(optCleanUp);
+		String strategyName = cmd.getOptionValue(optStrategy);
+        String pathName = cmd.getOptionValue(optFileOrDir.getSelected());
+        
+        run(prefix, cleanUp, strategyName, pathName);
+        
+        
+	}
+	
+	public static void run(String prefix, boolean cleanUp, String strategyName, String pathName) {
+        
 		final ConnectionPoolConfig poolConfig = new ConnectionPoolConfig();
 		poolConfig.setMaxTotal(64);
 		poolConfig.setMaxIdle(64);
-        
+		
+        // Arrays.asList(cmd.getOptions()).forEach(opt -> System.out.println(opt.getKey() + ": " + opt.getValue()));
+
 		try (RedisClient redisClient = RedisClient.builder()
 			.poolConfig(poolConfig)
 			.hostAndPort("localhost", 6379)
 			.build()) {
 			
-			CSV2RedisIngester ingester = new CSV2RedisIngester(redisClient, new IPRowIngestionStrategy(cmd.getOptionValue("prefix")));
-			ingester.ingestCSV(Path.of(cmd.getOptionValue("path")));
+			Path path = Path.of(pathName);
+			logger.info("Path: {}", path);
+
+			if (cleanUp) {
+				logger.info("Clean up data: yes");
+				RedisDataRemover.deleteKeysByPattern(redisClient, prefix + ":*");
+			}
 			
+			RowIngestionStrategy strategy = RowIngestionStrategy.getFor(strategyName, redisClient, prefix);
+			logger.info("Strategy: {}", strategy.getClass().getName());
 			
-			RowIngestionStrategy q = RowIngestionStrategy.getFor("sww", redisClient);
+			CSV2RedisIngester ingester = new CSV2RedisIngester(redisClient, strategy);
+			//ingester.ingestCSV(Path.of(path));
 			
-			
-		}	
-        
-        
-        // Arrays.asList(cmd.getOptions()).forEach(opt -> System.out.println(opt.getValue()));
+		}
         
         
 /*
@@ -122,24 +157,6 @@ public class App {
 		
 	}
 	
-	private static Options cmdOptions() {
-	
-		Option prefix = Option.builder("p").longOpt("prefix").hasArg().type(String.class).required().build();
-		Option cleanUp = Option.builder("c").longOpt("cleanup").type(Boolean.class).build();
-		Option strategyName = Option.builder("s").longOpt("strategy").hasArg().type(String.class).required().build();
-		Option file = Option.builder("f").longOpt("file").hasArg().type(String.class).build();
-		Option dir = Option.builder("d").longOpt("dir").hasArg().type(String.class).build();
-		
-		OptionGroup fileOrDir = new OptionGroup();
-		fileOrDir.addOption(file).addOption(dir);
-		fileOrDir.setRequired(true);
-		
-		return new Options()
-			.addOption(prefix)
-			.addOption(cleanUp)
-			.addOption(strategyName)
-			.addOptionGroup(fileOrDir);
-	}
 	
 	
 
