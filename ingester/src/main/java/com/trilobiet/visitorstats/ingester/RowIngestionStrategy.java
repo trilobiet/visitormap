@@ -11,6 +11,15 @@ public interface RowIngestionStrategy {
 	void ingestRow(String[] row, Pipeline p);
 
 	/**
+	 * Override this method in your strategy implementation if the default CSVSettings do not apply
+	 * 
+	 * @return
+	 */
+	default	CSVIngestSettings getCSVIngestSettings() {
+		return new CSVIngestSettings();
+	}
+
+	/**
 	 * Static factory method looks up strategy by name (if found on class path)
 	 * 
 	 * @param name

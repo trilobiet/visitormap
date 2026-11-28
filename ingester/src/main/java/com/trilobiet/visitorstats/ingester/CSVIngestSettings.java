@@ -1,6 +1,6 @@
 package com.trilobiet.visitorstats.ingester;
 
-public record CSVIngestSettings(
+public final record CSVIngestSettings(
 	
 	Separator separator,
 	int skiplines,

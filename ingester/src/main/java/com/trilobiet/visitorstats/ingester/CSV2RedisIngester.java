@@ -41,28 +41,21 @@ public class CSV2RedisIngester {
 		this.ingestionStrategy = ingestionStrategy;
 	}
 
+	
     public void ingestDirectory(Path path) throws IOException, CsvValidationException {
-    	ingestDirectory(path, new CSVIngestSettings());
-    }
-    
-    
-    public void ingestDirectory(Path path, CSVIngestSettings settings) throws IOException, CsvValidationException {
     	
     	// maxdepth = 1 (no going into subdirs)
     	try ( Stream<Path> paths = Files.walk(path,1) ) {
     		
     	    Iterator<Path> pi = paths.filter(Files::isRegularFile).iterator();
-    	    while (pi.hasNext()) ingestCSV(pi.next(), settings);
+    	    while (pi.hasNext()) ingestCSV(pi.next());
     	}
     }
     
     
-    public void ingestCSV(Path path) throws IOException, CsvValidationException {
-    	ingestCSV(path, new CSVIngestSettings());
-    }
-    
-    
-	public void ingestCSV(Path path, CSVIngestSettings settings) throws IOException, CsvValidationException {
+	public void ingestCSV(Path path) throws IOException, CsvValidationException {
+		
+		CSVIngestSettings settings = ingestionStrategy.getCSVIngestSettings(); 
     	
     	CSVParser parser = new CSVParserBuilder()
     	    .withSeparator(settings.separator().character) 

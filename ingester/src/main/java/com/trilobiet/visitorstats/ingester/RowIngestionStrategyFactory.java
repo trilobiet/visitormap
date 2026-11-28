@@ -12,6 +12,6 @@ public interface RowIngestionStrategyFactory {
     /**
      * Instantiate the strategy with required constructor arguments.
      */
-    RowIngestionStrategy create(String name, RedisClient redisClient);	
+    RowIngestionStrategy create(String prefix, RedisClient redisClient);	
 	
 }

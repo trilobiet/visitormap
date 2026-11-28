@@ -8,6 +8,7 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.trilobiet.visitorstats.ingester.CSVIngestSettings;
 import com.trilobiet.visitorstats.ingester.DateFormatter;
 import com.trilobiet.visitorstats.ingester.LuaScripts;
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
@@ -30,12 +31,11 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 
 		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, prefix);
 	}
-	
 
-	private int idx(String s) {
-		return columns.indexOf(s); 
+	@Override
+	public CSVIngestSettings getCSVIngestSettings() {
+		return new CSVIngestSettings(CSVIngestSettings.Separator.SPACE);
 	}
-	
 
 	@Override
 	public void ingestRow(String[] row, Pipeline p) {
@@ -58,11 +58,17 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 		catch (Exception e) {
 
 			logger.warn("Could not ingest {}", Arrays.toString(row));
+			e.printStackTrace();
 		}
 		
 	}
 	
 	
+	private int idx(String s) {
+		return columns.indexOf(s); 
+	}
+	
+
 	private boolean doIngest(String request, String status, String userAgent) {
 		
 		/* Request string is on column 5

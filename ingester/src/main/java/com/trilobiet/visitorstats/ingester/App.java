@@ -1,7 +1,7 @@
 package com.trilobiet.visitorstats.ingester;
 
+import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Arrays;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.CommandLineParser;
@@ -14,9 +14,7 @@ import org.apache.commons.cli.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.trilobiet.visitorstats.ingester.ip2loc.IPRowIngestionCountryStrategy;
-import com.trilobiet.visitorstats.ingester.ip2loc.IPRowIngestionStrategy;
-import com.trilobiet.visitorstats.ingester.sww.SWWLogRowIngestionStrategy;
+import com.opencsv.exceptions.CsvValidationException;
 
 import redis.clients.jedis.ConnectionPoolConfig;
 import redis.clients.jedis.RedisClient;
@@ -79,7 +77,6 @@ public class App {
         
         run(prefix, cleanUp, strategyName, pathName);
         
-        
 	}
 	
 	public static void run(String prefix, boolean cleanUp, String strategyName, String pathName) {
@@ -107,8 +104,15 @@ public class App {
 			logger.info("Strategy: {}", strategy.getClass().getName());
 			
 			CSV2RedisIngester ingester = new CSV2RedisIngester(redisClient, strategy);
-			//ingester.ingestCSV(Path.of(path));
+			ingester.ingestCSV(path);
 			
+	        logger.info("Ingestion ready!");
+			
+		} catch (CsvValidationException | IOException e) {
+
+			logger.error(e.getMessage());
+			
+			e.printStackTrace();
 		}
         
         
