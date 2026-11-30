@@ -42,7 +42,7 @@ public class CSV2RedisIngester {
 	}
 
 	
-    public void ingestDirectory(Path path) throws IOException, CsvValidationException {
+    public void ingestFromPath(Path path) throws IOException, CsvValidationException {
     	
     	// maxdepth = 1 (no going into subdirs)
     	try ( Stream<Path> paths = Files.walk(path,1) ) {
@@ -53,7 +53,7 @@ public class CSV2RedisIngester {
     }
     
     
-	public void ingestCSV(Path path) throws IOException, CsvValidationException {
+	private void ingestCSV(Path path) throws IOException, CsvValidationException {
 		
 		CSVIngestSettings settings = ingestionStrategy.getCSVIngestSettings(); 
     	

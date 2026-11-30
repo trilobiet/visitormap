@@ -8,7 +8,6 @@ import org.apache.commons.cli.CommandLineParser;
 import org.apache.commons.cli.DefaultParser;
 import org.apache.commons.cli.HelpFormatter;
 import org.apache.commons.cli.Option;
-import org.apache.commons.cli.OptionGroup;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
 import org.slf4j.Logger;
@@ -31,30 +30,22 @@ public class App {
 		 * prefix "sww" 
 		 * cleanup true 
 		 * strategyname 
-		 * file/dir
+		 * file (can be a directory)
 		 *
 		 * cmd from eclipse:
 		 * mvn exec:java -Dexec.mainClass="com.trilobiet.visitorstats.ingester.App" -Dexec.args="-p sww -s mystrategy -f mypath" 
 		 */
 		
-		Option optPrefix = Option.builder("p").longOpt("prefix").hasArg().type(String.class).build();
+		Option optPrefix = Option.builder("p").longOpt("prefix").hasArg().type(String.class).required(true).build();
 		Option optCleanUp = Option.builder("c").longOpt("cleanup").build();
 		Option optStrategy = Option.builder("s").longOpt("strategy").hasArg().type(String.class).build();
 		Option optFile = Option.builder("f").longOpt("file").hasArg().type(String.class).build();
-		Option optDir = Option.builder("d").longOpt("dir").hasArg().type(String.class).build();
-		
-		OptionGroup optFileOrDir = new OptionGroup();
-		optFileOrDir.addOption(optFile).addOption(optDir);
 
-		optPrefix.setRequired(true);
-		optStrategy.setRequired(true);
-		optFileOrDir.setRequired(true);
-		
 		Options options = new Options()
 		.addOption(optPrefix)
 		.addOption(optCleanUp)
 		.addOption(optStrategy)
-		.addOptionGroup(optFileOrDir);
+		.addOption(optFile);
 		
 		// Parse args[]
 		CommandLineParser parser = new DefaultParser();
@@ -62,8 +53,23 @@ public class App {
         CommandLine cmd;
         
         try {
+        	
             cmd = parser.parse(options, args);
+            
+            boolean hasCleanup = cmd.hasOption(optCleanUp);
+            boolean hasStrategy = cmd.hasOption(optStrategy);
+            boolean hasFile = cmd.hasOption(optFile);
+
+            // Strictly either: cleanup alone OR (strategy AND (file OR dir))
+            boolean isCleanupOnly = hasCleanup && !hasStrategy && !hasFile;
+            boolean isStrategyValid = !hasCleanup && hasStrategy && hasFile;    
+            
+            if (!isCleanupOnly && !isStrategyValid) {
+                throw new ParseException("You must specify either --cleanup OR (--strategy with --file).");
+            }
+            
         } catch (ParseException e) {
+        	
             System.err.println("Error parsing arguments: " + e.getMessage());
             formatter.printHelp("MainApp", options);
             System.exit(1);
@@ -71,15 +77,40 @@ public class App {
         }
         
 		String prefix = cmd.getOptionValue(optPrefix);
-		boolean cleanUp = cmd.hasOption(optCleanUp);
-		String strategyName = cmd.getOptionValue(optStrategy);
-        String pathName = cmd.getOptionValue(optFileOrDir.getSelected());
+		
+		if (cmd.hasOption(optCleanUp)) {
+
+			cleanUp(prefix);
+		}
+		else {
+			
+			String strategyName = cmd.getOptionValue(optStrategy);
+			String file = cmd.getOptionValue(optFile);
         
-        run(prefix, cleanUp, strategyName, pathName);
+			run(prefix, strategyName, file);
+		}	
         
 	}
 	
-	public static void run(String prefix, boolean cleanUp, String strategyName, String pathName) {
+	
+	public static void cleanUp(String prefix) {
+		
+		final ConnectionPoolConfig poolConfig = new ConnectionPoolConfig();
+		poolConfig.setMaxTotal(64);
+		poolConfig.setMaxIdle(64);
+		
+		try (RedisClient redisClient = RedisClient.builder()
+				.poolConfig(poolConfig)
+				.hostAndPort("localhost", 6379)
+				.build()) {
+			
+			RedisDataRemover.deleteKeysByPattern(redisClient, prefix + ":*");
+			logger.info("Cleaned up data for prefix '{}'", prefix);
+		}
+	}
+
+	
+	public static void run(String prefix, String strategyName, String pathName) {
         
 		final ConnectionPoolConfig poolConfig = new ConnectionPoolConfig();
 		poolConfig.setMaxTotal(64);
@@ -94,19 +125,14 @@ public class App {
 			
 			Path path = Path.of(pathName);
 			logger.info("Path: {}", path);
-
-			if (cleanUp) {
-				logger.info("Clean up data: yes");
-				RedisDataRemover.deleteKeysByPattern(redisClient, prefix + ":*");
-			}
-			
+				
 			RowIngestionStrategy strategy = RowIngestionStrategy.getFor(strategyName, redisClient, prefix);
 			logger.info("Strategy: {}", strategy.getClass().getName());
-			
+		
 			CSV2RedisIngester ingester = new CSV2RedisIngester(redisClient, strategy);
-			ingester.ingestCSV(path);
-			
-	        logger.info("Ingestion ready!");
+			ingester.ingestFromPath(path);
+		
+			logger.info("Ingestion ready!");
 			
 		} catch (CsvValidationException | IOException e) {
 
