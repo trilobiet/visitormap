@@ -18,6 +18,12 @@
 	<dependencies>
 	
 		<dependency>
+			<groupId>redis.clients</groupId>
+			<artifactId>jedis</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		
+		<dependency>
 			<!-- add the ingester code because it contains interfaces and helper classes for the plugins -->
 			<groupId>com.trilobiet.visitorstats</groupId>
 			<artifactId>redis-visitorstats-ingester</artifactId>
@@ -25,7 +31,18 @@
 			<!-- provided because we don't need it in our plugin jar -->
 			<scope>provided</scope>
 		</dependency>
+		
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+		</dependency>
 	
 	</dependencies>
 
 </project>
+
