@@ -1,4 +1,4 @@
-package com.trilobiet.visitorstats.ingester.sww;
+package com.trilobiet.visitorstats.ingester.strategies.sww;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -7,7 +7,7 @@ import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.Test;
 
-class NginxLogRecordIngestionStrategyTest {
+class SWWLogRecordIngestionStrategyTest {
 
 	@Test
 	void test_passableRequestsMustPass() throws Exception {
@@ -29,7 +29,7 @@ class NginxLogRecordIngestionStrategyTest {
 	
 	private boolean getDoIngest(String request, String status, String userAgent) throws Exception {
 
-		SWWLogRowIngestionStrategy str = new SWWLogRowIngestionStrategy(null, null);
+		SWWLogRowIngestionStrategy str = new SWWLogRowIngestionStrategy("", null);
 		
 		// Using a bit of reflection here to test a private method
 		Method method = SWWLogRowIngestionStrategy.class.getDeclaredMethod("doIngest", String.class, String.class, String.class);

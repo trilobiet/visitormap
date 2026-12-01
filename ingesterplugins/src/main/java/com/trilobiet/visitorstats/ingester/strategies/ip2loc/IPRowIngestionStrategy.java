@@ -1,4 +1,4 @@
-package com.trilobiet.visitorstats.ingester.ip2loc;
+package com.trilobiet.visitorstats.ingester.strategies.ip2loc;
 
 import java.util.Arrays;
 import java.util.HashMap;

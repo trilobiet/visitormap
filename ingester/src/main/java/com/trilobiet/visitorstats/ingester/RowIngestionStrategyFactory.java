@@ -5,9 +5,12 @@ import redis.clients.jedis.RedisClient;
 public interface RowIngestionStrategyFactory {
 
     /**
-     * Match the strategy without instantiating the heavy strategy class.
+     * Match the strategy by full name
      */
-    String getName();
+    default String getName() {
+    	
+    	return 	this.getClass().getName().replace("Factory", "");
+    }
 
     /**
      * Instantiate the strategy with required constructor arguments.

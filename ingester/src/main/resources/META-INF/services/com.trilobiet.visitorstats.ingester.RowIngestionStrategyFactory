@@ -1,4 +1,0 @@
-# List RowIngestionStrategyFactory plugins here:
-com.trilobiet.visitorstats.ingester.ip2loc.IPRowIngestionStrategyFactory
-com.trilobiet.visitorstats.ingester.ip2loc.IPRowIngestionCountryStrategyFactory
-com.trilobiet.visitorstats.ingester.sww.SWWLogRowIngestionStrategyFactory

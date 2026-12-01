@@ -11,9 +11,9 @@ import io.javalin.http.staticfiles.Location;
 import redis.clients.jedis.ConnectionPoolConfig;
 import redis.clients.jedis.RedisClient;
 
-public class Main {
+public class App {
 	
-	private static Logger logger = LoggerFactory.getLogger(Main.class);
+	private static Logger logger = LoggerFactory.getLogger(App.class);
 
 	public static void main(String... args) {
 		

@@ -1,4 +1,4 @@
-package com.trilobiet.visitorstats.ingester.sww;
+package com.trilobiet.visitorstats.ingester.strategies.forbiddenmusic;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -8,33 +8,29 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.trilobiet.visitorstats.ingester.CSVIngestSettings;
 import com.trilobiet.visitorstats.ingester.DateFormatter;
 import com.trilobiet.visitorstats.ingester.LuaScripts;
-import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
 import com.trilobiet.visitorstats.ingester.Utils;
+import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
 
 import redis.clients.jedis.Pipeline;
 import redis.clients.jedis.RedisClient;
 
-public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
+public class FRLogRowIngestionStrategy implements RowIngestionStrategy {
 	
 	private final String scriptID;
 	private final DateFormatter df = new DateFormatter("dd/MMM/yyyy:HH:mm:ss");
 	private final List<String> columns = Arrays.asList(
-		"ip","ignore1","ignore2","datetime","ignore3","request","status","ignore4","referer","user_agent");
-
+		"ip","datetime","request","status","referer","user_agent");
 	private final Logger logger = LoggerFactory.getLogger(getClass().getName());
 	
-
-	public SWWLogRowIngestionStrategy(String prefix, RedisClient redisClient) {
+	public FRLogRowIngestionStrategy(String prefix, RedisClient redisClient) {
 
 		scriptID = LuaScripts.loadInsertVisitsScript(redisClient, prefix);
 	}
-
-	@Override
-	public CSVIngestSettings getCSVIngestSettings() {
-		return new CSVIngestSettings(CSVIngestSettings.Separator.SPACE);
+	
+	private int idx(String s) {
+		return columns.indexOf(s); 
 	}
 
 	@Override
@@ -46,38 +42,28 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 	    	String ip = row[idx("ip")];
 	    	Pair<String, String> dateTime = df.format(row[idx("datetime")].substring(1)); // remove square brackets
 	    	String date = dateTime.getLeft();
-	    	String request = Utils.pathFromRequest(row[idx("request")]).toLowerCase();
-	    	String status = row[idx("status")];
-	    	String userAgent = row[idx("user_agent")];
-	    	
-	    	//System.out.println(String.valueOf(Utils.ipAton(ip)) + " " + date + " " + request);
+	    	String time = dateTime.getRight();
+	    	String request = Utils.pathFromRequest(row[idx("request")]);
 	
-	    	if ( doIngest(request,status,userAgent) )  
-	    		p.evalsha(scriptID, 0, String.valueOf(Utils.ipAton(ip)), date, request);
+	    	if ( doIngest(row) )  
+	    		p.evalsha(scriptID, 0, ip, String.valueOf(Utils.ipAton(ip)), date, time, request);
 		}
 		catch (Exception e) {
 
 			logger.warn("Could not ingest {}", Arrays.toString(row));
-			e.printStackTrace();
 		}
 		
 	}
 	
-	
-	private int idx(String s) {
-		return columns.indexOf(s); 
-	}
-	
-
-	private boolean doIngest(String request, String status, String userAgent) {
+	private boolean doIngest(String[] row) {
 		
 		/* Request string is on column 5
 		 * Status code string is on column 6  
 		 * User Agent is on column 9
 		 */
-		return checkRequestString(request) 
-			&& checkHttpStatus(status)
-			&& checkUserAgent(userAgent);	
+		return checkRequestString(row[idx("request")]) 
+			&& checkHttpStatus(row[idx("status")])
+			&& checkUserAgent(row[idx("user_agent")]);	
 	}
 	
 	/*
@@ -89,6 +75,7 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 	    ignoreList.add("uptimerobot");
 	    ignoreList.add("amazonbot");
 	    ignoreList.add("youbot");
+	    ignoreList.add("reflection.ai");
 		
 	    ignoreList.removeIf(i -> !ua.toLowerCase().contains(i.toLowerCase()));
 		
@@ -112,27 +99,23 @@ public class SWWLogRowIngestionStrategy implements RowIngestionStrategy {
 		
 		// Either request must exactly be one of this list:  
 		List<String> wholeString = Arrays.asList(
-			"/",	
-			"/home",
-			"/news",
-			"/continent/africa",	
-			"/continent/america",	
-			"/continent/asia",	
-			"/continent/europe",	
-			"/continent/oceania"	
+			"/",
+			"/search/composers",
+			"/search/compositions",
+			"/search/recordings"
 		);		
 		
 		// .. or request must start with one of this list:
 		List<String> startOfString = Arrays.asList(
-			"/city",
-			"/page"
+			"/content/",
+			"/search/composer/",
+			"/search/composition/",
+			"/search/recording/"
 		);
 		
 		return (wholeString.stream().anyMatch(request::equals)
 			||
 			startOfString.stream().anyMatch(request::startsWith)
 		);
-	}
-
-
+	}	
 }

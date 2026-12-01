@@ -1,4 +1,4 @@
-package com.trilobiet.visitorstats.ingester.ip2loc;
+package com.trilobiet.visitorstats.ingester.strategies.ip2loc;
 
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategyFactory;
@@ -7,6 +7,7 @@ import redis.clients.jedis.RedisClient;
 
 public class IPRowIngestionCountryStrategyFactory implements RowIngestionStrategyFactory {
 
+		
 	@Override
 	public String getName() {
 		

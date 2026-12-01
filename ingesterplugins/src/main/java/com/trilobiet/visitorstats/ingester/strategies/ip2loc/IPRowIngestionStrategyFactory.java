@@ -1,21 +1,22 @@
-package com.trilobiet.visitorstats.ingester.sww;
+package com.trilobiet.visitorstats.ingester.strategies.ip2loc;
 
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategyFactory;
 
 import redis.clients.jedis.RedisClient;
 
-public class SWWLogRowIngestionStrategyFactory implements RowIngestionStrategyFactory {
+public class IPRowIngestionStrategyFactory implements RowIngestionStrategyFactory {
 
 	@Override
 	public String getName() {
-		return "sww";
+
+		return "ip2location";
 	}
 
 	@Override
 	public RowIngestionStrategy create(String name, RedisClient redisClient) {
-
-		return new SWWLogRowIngestionStrategy(name, redisClient);
+		
+		return new IPRowIngestionStrategy(name);
 	}
 
 }

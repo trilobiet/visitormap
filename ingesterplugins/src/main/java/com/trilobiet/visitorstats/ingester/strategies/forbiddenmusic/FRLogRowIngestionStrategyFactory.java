@@ -1,4 +1,4 @@
-package com.trilobiet.visitorstats.ingester.forbiddenmusic;
+package com.trilobiet.visitorstats.ingester.strategies.forbiddenmusic;
 
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategy;
 import com.trilobiet.visitorstats.ingester.RowIngestionStrategyFactory;
